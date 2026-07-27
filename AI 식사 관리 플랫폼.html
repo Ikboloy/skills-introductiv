@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 식사 마스터 : 개인 맞춤형 종합 추천 플랫폼 (23 Functions)</title>
+  
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      /* 다크 테마 (기본) */
+      --bg-color: #0b1120;
+      --card-bg: rgba(23, 37, 84, 0.6);
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --accent-color: #4f46e5;
+      --accent-hover: #4338ca;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --input-bg: rgba(0, 0, 0, 0.2);
+    }
+
+    [data-theme="light"] {
+      /* 라이트 테마 */
+      --bg-color: #f8fafc;
+      --card-bg: rgba(255, 255, 255, 0.8);
+      --text-main: #0f172a;
+      --text-sub: #64748b;
+      --accent-color: #6366f1;
+      --accent-hover: #4f46e5;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --input-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; transition: 0.3s; }
+
+    body {
+      font-family: 'Pretendard', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* 기능 19: 반응형 글래스모피즘 디자인 */
+    .platform-container {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 32px;
+      padding: 40px;
+      width: 100%;
+      max-width: 900px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    /* 기능 20: 테마 토글 */
+    .top-actions {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .action-btn {
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    header { text-align: center; margin-bottom: 30px; }
+    header h1 {
+      font-size: 2rem;
+      margin: 0;
+      background: linear-gradient(135deg, #a5b4fc, #6366f1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p { color: var(--text-sub); margin: 8px 0 0 0; font-size: 0.95rem; }
+
+    /* 입력 그리드 (기능 1~7) */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    label { font-size: 0.85rem; font-weight: 600; color: var(--text-sub); }
+    select {
+      width: 100%;
+      padding: 12px 15px;
+      background: var(--input-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    /* 기능 21: 애니메이션 버튼 */
+    .btn-recommend {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--accent-color), #a5b4fc);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 20px -10px rgba(99, 102, 241, 0.5);
+    }
+    .btn-recommend:hover { transform: translateY(-3px); }
+
+    /* 결과 영역 (기능 13~18) */
+    .result-view {
+      margin-top: 40px;
+      display: none;
+      animation: slideUp 0.6s ease-out;
+    }
+    .result-view.active { display: block; }
+
+    .result-card {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 20px;
+      padding: 25px;
+      border: 1px solid var(--border-color);
+      text-align: center;
+      position: relative;
+    }
+
+    .menu-meta { font-size: 0.8rem; color: var(--accent-color); font-weight: 600; margin-bottom: 5px; }
+    .menu-title { font-size: 2rem; font-weight: 800; margin: 5px 0 10px 0; }
+    .menu-reason { color: var(--text-sub); font-size: 0.95rem; margin-bottom: 20px; }
+
+    /* 기능 14: 칼로리/가격 */
+    .info-tags { display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; }
+    .info-tag {
+      background: var(--bg-color);
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .card-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;}
+    .btn-action {
+      padding: 10px 20px;
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-action:hover { background: var(--input-bg); }
+
+    /* 기능 18: 영양소 플로팅 */
+    .nutri-float {
+      position: absolute;
+      bottom: -15px;
+      right: -15px;
+      background: #10b981;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="platform-container">
+    <div class="top-actions">
+      <!-- 기능 22: 초기화 -->
+      <button class="action-btn" id="resetBtn" title="입력 초기화"><i class="fa-solid fa-arrows-rotate"></i></button>
+      <!-- 기능 20: 테마 -->
+      <button class="action-btn" id="themeBtn"><i class="fa-solid fa-moon"></i></button>
+    </div>
+
+    <header>
+      <h1><i class="fa-solid fa-robot"></i> AI 식사 관리 플랫폼</h1>
+      <p>23가지 맞춤형 기능으로 최적의 한 끼를 추천합니다</p>
+    </header>
+
+    <!-- 입력 섹션 (기능 1~7) -->
+    <div class="config-grid">
+      <div class="form-group">
+        <label><i class="fa-solid fa-user-group"></i> 1. 인원</label>
+        <select id="people"><option value="1">1인 (혼밥)</option><option value="2">2인</option><option value="3">3~4인</option><option value="5">5인 이상</option></select>
+      </div>
+      <div class="form-group">
+        <label><i class="fa-solid fa-face-smile"></i> 2. 기분</label>
+        <select id="mood"><option value="tired">피곤함</option><option value="stressed">스트레스</option><option value="happy">행복함</option><option value="sad">우울함</option></select>
+      </div>
+      <div class="form-group">
+        <label><i class="fa-solid fa-pepper-hot"></i> 3. 맵기</label>
+        <select id="spicy"><option value="none">순한맛</option><option value="normal">보통맛</option><option value="hot">매운맛</option></select>
+      </div>
+      <div class="form-group">
+        <label><i class="fa-solid fa-bowl-food"></i> 4. 카테고리</label>
+        <select id="category"><option value="all">전체</option><option value="korean">한식</option><option value="chinese">중식</option><option value="japanese">일식</option></select>
+      </div>
+      <div class="form-group">
+        <label><i class="fa-solid fa-cloud-sun"></i> 5. 날씨(시뮬)</label>
+        <select id="weather"><option value="sunny">맑음</option><option value="rainy">비/눈</option><option value="cold">한파</option><option value="hot">무더위</option></select>
+      </div>
+      <!-- 기능 6: 예산 -->
+      <div class="form-group">
+        <label><i class="fa-solid fa-won-sign"></i> 6. 한 끼 예산</label>
+        <select id="budget"><option value="low">1만 원 이하</option><option value="mid">1~2만 원</option><option value="high">3만 원 이상</option></select>
+      </div>
+      <!-- 기능 7: 건강 목표 -->
+      <div class="form-group">
+        <label><i class="fa-solid fa-heart-pulse"></i> 7. 건강 목표</label>
+        <select id="goal"><option value="maintain">유지</option><option value="diet">다이어트</option><option value="bulk">벌크업</option></select>
+      </div>
+    </div>
+
+    <!-- 기능 21: 추천 버튼 -->
+    <button class="btn-recommend" id="recommendBtn">
+      <i class="fa-solid fa-wand-magic-sparkles"></i> AI 맞춤 분석 및 추천 시작
+    </button>
+
+    <!-- 결과 섹션 (기능 13~18) -->
+    <div class="result-view" id="resultView">
+      <div class="result-card">
+        <div class="menu-meta" id="categoryMeta">KOREAN</div>
+        <div class="menu-title" id="menuTitle">메뉴 이름</div>
+        <div class="menu-reason" id="menuReason">추천 이유가 표시됩니다.</div>
+        
+        <div class="info-tags">
+          <div class="info-tag" id="calorieTag"><i class="fa-solid fa-fire"></i> 600 kcal</div>
+          <div class="info-tag" id="priceTag"><i class="fa-solid fa-money-bill-wave"></i> 약 15,000원</div>
+        </div>
+
+        <div class="card-actions">
+          <!-- 기능 15: 다시 뽑기 -->
+          <button class="btn-action" id="retryBtn"><i class="fa-solid fa-rotate"></i> 다시 추천</button>
+          <!-- 기능 16: 복사 -->
+          <button class="btn-action" id="copyBtn"><i class="fa-solid fa-copy"></i> 결과 복사</button>
+          <!-- 기능 17: 식당 검색 -->
+          <button class="btn-action" id="searchBtn"><i class="fa-solid fa-map-location-dot"></i> 주변 식당 검색</button>
+        </div>
+        <!-- 기능 18: 영양 플로팅 -->
+        <div class="nutri-float" id="nutriFloat">탄단지: 5:3:2</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 기능 8~12: 종합 추천 데이터베이스
+    const menuDB = [
+      { name: "🌶️ 매운 떡볶이", category: "korean", mood: "stressed", spicy: "hot", budget: "low", goal: "maintain", desc: "화끈한 맵기로 스트레스를 날려버리세요!", kcal: 500, price: "8,000원", nutri: "6:2:2", search: "매운떡볶이" },
+      { name: "🍲 든든한 순대국밥", category: "korean", mood: "tired", weather: "cold", budget: "low", goal: "bulk", desc: "추운 날, 몸과 마음을 뜨끈하게 채워줍니다.", kcal: 750, price: "10,000원", nutri: "5:3:2", search: "순대국밥" },
+      { name: "🍣 정갈한 초밥 세트", category: "japanese", mood: "happy", people: "1", budget: "high", goal: "diet", desc: "기분 좋은 날, 깔끔하고 건강한 고급식!", kcal: 400, price: "25,000원", nutri: "4:4:2", search: "초밥" },
+      { name: "🍝 크림 파스타", category: "western", mood: "happy", people: "2", budget: "mid", goal: "maintain", desc: "부드럽고 고소한 풍미로 분위기를 높여보세요.", kcal: 650, price: "16,000원", nutri: "6:2:2", search: "파스타" },
+      { name: "🥗 닭가슴살 샐러드", category: "western", mood: "happy", goal: "diet", budget: "low", desc: "가볍고 건강하게 목표를 향해 나아갑니다.", kcal: 350, price: "9,000원", nutri: "3:5:2", search: "샐러드" }
+    ];
+
+    // 기능 23: 환경 기억 (로컬 스토리지)
+    const inputs = ['people', 'mood', 'spicy', 'category', 'weather', 'budget', 'goal'];
+    inputs.forEach(id => {
+      const savedValue = localStorage.getItem(id);
+      if (savedValue) document.getElementById(id).value = savedValue;
+      document.getElementById(id).addEventListener('change', (e) => {
+        localStorage.setItem(id, e.target.value);
+      });
+    });
+
+    // 기능 20: 테마 전환
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      if (document.body.getAttribute('data-theme') === 'light') {
+        document.body.removeAttribute('data-theme');
+        themeBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+      } else {
+        document.body.setAttribute('data-theme', 'light');
+        themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+      }
+    });
+
+    // 기능 22: 초기화
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      inputs.forEach(id => {
+        document.getElementById(id).selectedIndex = 0;
+        localStorage.removeItem(id);
+      });
+      document.getElementById('resultView').classList.remove('active');
+    });
+
+    // 핵심 추천 로직 (기능 8~12)
+    function runAIRecommendation() {
+      const configs = {};
+      inputs.forEach(id => configs[id] = document.getElementById(id).value);
+
+      // 기능 8, 12: 복합 필터링 및 랜덤 선정
+      let filtered = menuDB.filter(item => {
+        if (configs.category !== 'all' && item.category !== configs.category) return false;
+        if (configs.spicy === 'hot' && item.spicy !== 'hot') return false;
+        if (configs.budget === 'low' && item.budget !== 'low') return false;
+        if (configs.goal === 'diet' && item.goal !== 'diet') return false;
+        return true;
+      });
+
+      if (filtered.length === 0) filtered = menuDB; // 결과 없을 시 기본
+
+      const selected = filtered[Math.floor(Math.random() * filtered.length)];
+
+      // 기능 13~18: 결과 출력
+      document.getElementById('categoryMeta').innerText = selected.category.toUpperCase();
+      document.getElementById('menuTitle').innerText = selected.name;
+      document.getElementById('menuReason').innerText = selected.desc;
+      document.getElementById('calorieTag').innerHTML = `<i class="fa-solid fa-fire"></i> ${selected.kcal} kcal`;
+      document.getElementById('priceTag').innerHTML = `<i class="fa-solid fa-money-bill-wave"></i> 약 ${selected.price}`;
+      document.getElementById('nutriFloat').innerText = `탄단지: ${selected.nutri}`;
+
+      // 기능 17: 식당 검색 URL 설정
+      document.getElementById('searchBtn').onclick = () => {
+        window.open(`https://www.google.com/maps/search/${selected.search}`, '_blank');
+      };
+
+      document.getElementById('resultView').classList.add('active');
+    }
+
+    // 기능 21: 추천 버튼 이벤트
+    document.getElementById('recommendBtn').addEventListener('click', function() {
+      this.innerText = "🕵️ AI가 최적의 식사를 분석 중...";
+      setTimeout(() => {
+        runAIRecommendation();
+        this.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> AI 맞춤 분석 및 추천 시작';
+      }, 500);
+    });
+
+    // 기능 15: 다시 추천
+    document.getElementById('retryBtn').addEventListener('click', runAIRecommendation);
+
+    // 기능 16: 복사
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const text = document.getElementById('menuTitle').innerText;
+      navigator.clipboard.writeText(`AI 추천 메뉴: [${text}]`);
+      alert("추천 메뉴가 복사되었습니다!");
+    });
+  </script>
+</body>
+</html>
